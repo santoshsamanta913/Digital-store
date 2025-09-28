@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Store</title>
+    <style>
+        /* Modern CSS Reset & Base Styles */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: #0f0c29;
+            background: -webkit-linear-gradient(to right, #24243e, #302b63, #0f0c29);
+            background: linear-gradient(to right, #24243e, #302b63, #0f0c29);
+            color: #e0e0e0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .hidden { display: none !important; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a2e; }
+        ::-webkit-scrollbar-thumb { background: #d800ff; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #bf00ff; }
+
+        /* Glassmorphism & Effects */
+        .glass-card, .glass-header, .glass-modal-content, .glass-menu, .glass-footer {
+            background: rgba(10, 10, 20, 0.5);
+            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        }
+        .glowing-text { text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff; }
+
+        /* Header */
+        .glass-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 1000;
+            animation: fadeInDown 0.5s ease-out;
+        }
+        .brand-container { display: flex; align-items: center; gap: 15px; position: absolute; left: 50%; transform: translateX(-50%); }
+        .brand-logo { max-height: 40px; border-radius: 8px; }
+        .brand-name { font-size: 1.4rem; font-weight: bold; }
+
+        /* Hamburger Menu */
+        .hamburger { font-size: 2rem; background: none; border: none; color: #e0e0e0; cursor: pointer; z-index: 1002; transition: transform 0.3s; }
+        .hamburger:hover { transform: scale(1.1) rotate(5deg); color: #00ffff; }
+
+        /* Slide-in Menu */
+        .glass-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            padding: 80px 20px 20px;
+            z-index: 1001;
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .glass-menu.open { left: 0; }
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; transition: opacity 0.4s; }
+        .glass-menu nav { display: flex; flex-direction: column; gap: 10px; }
+        .glass-menu .menu-btn {
+            padding: 12px 15px; background: transparent; color: #e0e0e0; border: none; text-align: left;
+            font-size: 1.1rem; border-radius: 8px; cursor: pointer; transition: all 0.3s;
+        }
+        .glass-menu .menu-btn:hover { background: rgba(0, 255, 255, 0.2); color: #00ffff; transform: translateX(5px); }
+        #user-info { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+        #user-info #username { font-weight: bold; color: #00ffff; }
+        
+        /* Main Content */
+        #main-content { padding: 100px 20px 100px; max-width: 1200px; margin: 0 auto; }
+        .page-section { animation: fadeIn 0.5s ease; }
+        
+        /* Search Bar */
+        .search-container { margin-bottom: 30px; }
+        #search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(216, 0, 255, 0.5);
+            border-radius: 25px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            transition: all 0.4s ease;
+        }
+        #search-bar:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(216, 0, 255, 0.7);
+            transform: scale(1.01);
+        }
+
+        /* Product Grid */
+        #product-grid {
+            display: grid;
+            gap: 25px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+        .product-card {
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+            border-color: #00ffff;
+        }
+        .product-image { width: 100%; height: 200px; object-fit: cover; }
+        .product-info { padding: 20px; }
+        .product-info h3 { margin-bottom: 10px; color: #fff; }
+        .product-prices { display: flex; align-items: baseline; gap: 10px; margin-bottom: 15px; }
+        .original-price { text-decoration: line-through; color: #aaa; }
+        .discount-price { font-size: 1.5rem; color: #39ff14; font-weight: bold; }
+        .view-btn {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d800ff;
+            background-color: transparent; color: #d800ff; font-weight: bold; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .view-btn:hover { background-color: #d800ff; color: #fff; box-shadow: 0 0 15px #d800ff; }
+        
+        /* Modal General */
+        .modal {
+            position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: all 0.4s ease;
+        }
+        .modal.open { opacity: 1; visibility: visible; }
+        .glass-modal-content {
+            padding: 30px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+            transform: scale(0.9); transition: transform 0.4s ease;
+        }
+        .modal.open .glass-modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-btn { background: none; border: none; font-size: 2rem; color: #aaa; cursor: pointer; transition: color 0.3s; }
+        .close-btn:hover { color: #ff2d55; }
+
+        /* Product Detail Modal */
+        #detail-image { width: 100%; border-radius: 12px; margin-bottom: 20px; }
+        #detail-description { margin-bottom: 20px; color: #ccc; }
+        .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .glowing-btn {
+            position: relative; padding: 12px 20px; border-radius: 8px; border: none;
+            font-size: 1rem; font-weight: bold; cursor: pointer; overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .buy-btn { background: linear-gradient(45deg, #39ff14, #00bfff); color: #000; }
+        .buy-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px #39ff14; }
+        .bookmark-btn { background: transparent; border: 1px solid #d800ff; color: #d800ff; }
+        .bookmark-btn:hover { background: #d800ff; color: #fff; box-shadow: 0 0 20px #d800ff; }
+        .bookmark-btn.bookmarked { background: #d800ff; color: #fff; }
+
+        /* Buy Now & Auth Form */
+        .input-group { margin-bottom: 20px; }
+        input {
+            width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.5); border-radius: 8px;
+            color: #e0e0e0; font-size: 1rem; transition: all 0.3s ease;
+        }
+        input:focus { outline: none; border-color: #d800ff; box-shadow: 0 0 15px rgba(216, 0, 255, 0.7); }
+        #auth-toggle { color: #00ffff; cursor: pointer; text-decoration: underline; }
+
+        /* Contact & History pages */
+        .info-card { padding: 30px; }
+        .info-card h3 { margin-bottom: 20px; }
+        .info-card p { margin-bottom: 10px; }
+        .info-card strong { color: #00ffff; min-width: 100px; display: inline-block; }
+
+        /* Footer / Bottom Bar */
+        .glass-footer {
+            position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 900;
+            padding: 10px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        .footer-btn {
+            background: none; border: none; color: #ccc; cursor: pointer; padding: 5px 10px;
+            font-size: 0.8rem; transition: all 0.3s;
+        }
+        .footer-btn:hover { color: #fff; text-shadow: 0 0 8px #00ffff; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .brand-container { position: static; transform: none; }
+            .glass-header { justify-content: space-between; }
+            #main-content { padding-top: 90px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <button class="hamburger" id="hamburger-btn">☰</button>
+        <div class="brand-container">
+            <img id="header-logo" src="https://via.placeholder.com/150" alt="Brand Logo" class="brand-logo">
+            <h1 id="header-brand-name" class="brand-name">Brand</h1>
+        </div>
+    </header>
+
+    <!-- Slide-in Menu -->
+    <div class="menu-overlay hidden" id="menu-overlay"></div>
+    <aside class="glass-menu" id="side-menu">
+        <!-- Logged In State -->
+        <div id="user-info" class="hidden">
+            <p>Welcome, <span id="username">User</span></p>
+        </div>
+        <!-- Menu Buttons -->
+        <nav id="menu-links"></nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Products Page -->
+        <section id="page-products" class="page-section">
+            <div class="search-container">
+                <input type="search" id="search-bar" placeholder="Search for products...">
+            </div>
+            <div id="product-grid"></div>
+        </section>
+        
+        <!-- Bookmarks Page -->
+        <section id="page-bookmarks" class="page-section hidden">
+            <h2 class="glowing-text" style="margin-bottom: 20px; color: #d800ff">My Bookmarks</h2>
+            <div id="bookmarks-grid"></div>
+        </section>
+
+        <!-- Purchase History Page -->
+        <section id="page-purchase-history" class="page-section hidden">
+            <h2 class="glowing-text" style="margin-bottom: 20px; color: #39ff14">My Purchase History</h2>
+            <div id="history-list"></div>
+        </section>
+        
+        <!-- Contact Us Page -->
+        <section id="page-contact" class="page-section hidden">
+             <div class="glass-card info-card">
+                <h3 class="glowing-text">Contact Us</h3>
+                <p><strong>Brand:</strong> <span id="contact-brandName"></span></p>
+                <p><strong>Operator:</strong> <span id="contact-operator"></span></p>
+                <p><strong>Email:</strong> <span id="contact-email"></span></p>
+                <p><strong>Phone:</strong> <span id="contact-phone"></span></p>
+                <p><strong>Address:</strong> <span id="contact-address"></span></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Footer Bar -->
+    <footer class="glass-footer">
+        <button class="footer-btn" data-modal="modal-refund">Refund Policy</button>
+        <button class="footer-btn" data-modal="modal-terms">Terms & Conditions</button>
+        <button class="footer-btn" data-modal="modal-delivery">Delivery Policy</button>
+        <button class="footer-btn" data-modal="modal-privacy">Privacy Policy</button>
+        <a href="#" id="footer-youtube" target="_blank" class="footer-btn">YouTube</a>
+        <a href="#" id="footer-telegram" target="_blank" class="footer-btn">Telegram</a>
+    </footer>
+    
+    <!-- MODALS -->
+
+    <!-- Product Detail Modal -->
+    <div id="product-detail-modal" class="modal">
+        <div class="glass-modal-content">
+            <div class="modal-header">
+                <h3 id="detail-title" class="glowing-text">Product Title</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <img id="detail-image" src="" alt="Product Image">
+            <div class="product-prices" style="justify-content: center; margin-bottom: 20px;">
+                <span id="detail-original-price" class="original-price" style="font-size: 1.2rem;"></span>
+                <span id="detail-discount-price" class="discount-price" style="font-size: 2rem;"></span>
+            </div>
+            <p id="detail-description"></p>
+            <div class="detail-actions">
+                <button id="buy-now-btn" class="glowing-btn buy-btn">Buy Now</button>
+                <button id="bookmark-btn" class="glowing-btn bookmark-btn">Bookmark</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Buy Now Form Modal -->
+    <div id="buy-now-modal" class="modal">
+        <div class="glass-modal-content">
+             <div class="modal-header">
+                <h3>Confirm Your Purchase</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="purchase-form">
+                <div class="input-group">
+                    <input type="text" id="buyer-name" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="buyer-email" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="buyer-phone" placeholder="Phone Number" required>
+                </div>
+                <button type="submit" class="glowing-btn buy-btn" style="width: 100%;">Proceed to Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="glass-modal-content">
+            <div class="modal-header">
+                <h3 id="auth-title">Login</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="auth-form">
+                <div class="input-group">
+                    <input type="email" id="auth-email" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="auth-password" placeholder="Password" required>
+                </div>
+                <button type="submit" id="auth-submit-btn" class="glowing-btn" style="width: 100%; border: 1px solid #00ffff; color: #00ffff;">Login</button>
+            </form>
+            <p id="auth-error" style="color: #ff2d55; margin-top: 15px; text-align: center;"></p>
+            <p style="text-align: center; margin-top: 20px;">
+                <span id="auth-prompt">Don't have an account?</span>
+                <a id="auth-toggle">Sign Up</a>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Policy Modals -->
+    <div id="modal-refund" class="modal">
+        <div class="glass-modal-content">
+            <div class="modal-header"><h3 class="glowing-text">Refund Policy</h3><button class="close-btn">&times;</button></div>
+            <p>Due to the nature of digital products, we do not offer any refunds once the product has been purchased. All sales are final. Please be sure to read the product description carefully before making a purchase.</p>
+        </div>
+    </div>
+    <div id="modal-terms" class="modal">
+        <div class="glass-modal-content">
+             <div class="modal-header"><h3 class="glowing-text">Terms & Conditions</h3><button class="close-btn">&times;</button></div>
+             <p>By purchasing our products, you agree to our terms of service. You are not allowed to resell, share, or distribute our products in any way.</p>
+        </div>
+    </div>
+    <div id="modal-delivery" class="modal">
+         <div class="glass-modal-content">
+            <div class="modal-header"><h3 class="glowing-text">Delivery Policy</h3><button class="close-btn">&times;</button></div>
+            <p>All products are delivered instantly upon successful payment. You will receive an email with the download link or access details.</p>
+        </div>
+    </div>
+    <div id="modal-privacy" class="modal">
+        <div class="glass-modal-content">
+            <div class="modal-header"><h3 class="glowing-text">Privacy Policy</h3><button class="close-btn">&times;</button></div>
+            <p>We collect your Name, Email, and Phone number for order processing only. We do not share your data with any third parties.</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+        import { getDatabase, ref, set, onValue, push, child, get } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-database.js";
+
+        // ========== PASTE YOUR FIREBASE CONFIG HERE ==========
+        const firebaseConfig = {
+  apiKey: "AIzaSyD776EUbt_M1AzJEQMv1mWui8idH3pHlDQ",
+  authDomain: "digital-store-a0940.firebaseapp.com",
+  databaseURL: "https://digital-store-a0940-default-rtdb.firebaseio.com",
+  projectId: "digital-store-a0940",
+  storageBucket: "digital-store-a0940.firebasestorage.app",
+  messagingSenderId: "529040704677",
+  appId: "1:529040704677:web:4861f36943e1f42e1cf94c"
+};
+        // ========== END FIREBASE CONFIG SECTION ==========
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // --- GLOBAL STATE ---
+        let allProducts = [];
+        let userBookmarks = [];
+        let currentUserId = null;
+        let currentProductToBuy = null;
+        
+        // --- UI ELEMENTS ---
+        const menuOverlay = document.getElementById('menu-overlay');
+        const sideMenu = document.getElementById('side-menu');
+        const mainContent = document.getElementById('main-content');
+        const productGrid = document.getElementById('product-grid');
+
+        // --- AUTHENTICATION ---
+        onAuthStateChanged(auth, user => {
+            currentUserId = user ? user.uid : null;
+            updateUIForAuthState(user);
+            if (user) {
+                fetchUserBookmarks(user.uid);
+                fetchPurchaseHistory(user.uid);
+            } else {
+                userBookmarks = [];
+                renderProducts(allProducts); // Re-render to clear bookmarked status
+            }
+        });
+        
+        function updateUIForAuthState(user) {
+            const menuLinks = document.getElementById('menu-links');
+            const userInfo = document.getElementById('user-info');
+            let linksHtml = '';
+            
+            if (user) {
+                userInfo.classList.remove('hidden');
+                document.getElementById('username').textContent = user.email.split('@')[0];
+                linksHtml = `
+                    <button class="menu-btn" data-page="products">Products</button>
+                    <button class="menu-btn" data-page="purchase-history">Purchase History</button>
+                    <button class="menu-btn" data-page="bookmarks">Bookmarks</button>
+                    <button class="menu-btn" data-page="contact">Contact Us</button>
+                    <button class="menu-btn" id="logout-menu-btn">Logout</button>
+                `;
+            } else {
+                userInfo.classList.add('hidden');
+                linksHtml = `
+                    <button class="menu-btn" data-page="products">Products</button>
+                    <button class="menu-btn" data-auth-prompt="login">Bookmarks</button>
+                    <button class="menu-btn" data-page="contact">Contact Us</button>
+                    <button class="menu-btn" data-auth-prompt="login">Login / Signup</button>
+                `;
+            }
+            menuLinks.innerHTML = linksHtml;
+        }
+
+        // --- DATA FETCHING ---
+        function fetchInitialData() {
+            // Fetch Brand Info
+            onValue(ref(db, 'meta/brand'), snapshot => {
+                const data = snapshot.val();
+                if(data) {
+                    document.getElementById('header-brand-name').textContent = data.name;
+                    document.getElementById('header-logo').src = data.logoUrl;
+                }
+            });
+
+            // Fetch Contact Info
+            onValue(ref(db, 'meta/contact'), snapshot => {
+                const data = snapshot.val();
+                if(data) {
+                    document.getElementById('contact-brandName').textContent = data.brandName;
+                    document.getElementById('contact-operator').textContent = data.operator;
+                    document.getElementById('contact-email').textContent = data.email;
+                    document.getElementById('contact-phone').textContent = data.phone;
+                    document.getElementById('contact-address').textContent = data.address;
+                    document.getElementById('footer-youtube').href = data.youtube;
+                    document.getElementById('footer-telegram').href = data.telegram;
+                }
+            });
+
+            // Fetch Products
+            onValue(ref(db, 'products'), snapshot => {
+                const products = [];
+                snapshot.forEach(child => {
+                    products.push({ id: child.key, ...child.val() });
+                });
+                allProducts = products.reverse(); // Newest first
+                renderProducts(allProducts);
+            });
+        }
+        
+        function fetchUserBookmarks(uid) {
+            onValue(ref(db, `users/${uid}/bookmarks`), snapshot => {
+                userBookmarks = snapshot.exists() ? Object.keys(snapshot.val()) : [];
+                renderProducts(allProducts); // Re-render to update bookmark status
+                renderBookmarksPage();
+            });
+        }
+        
+        async function fetchPurchaseHistory(uid) {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            const purchasesRef = ref(db, `users/${uid}/purchases`);
+            const snapshot = await get(purchasesRef);
+            if(snapshot.exists()){
+                const orderIds = Object.keys(snapshot.val());
+                orderIds.reverse().forEach(async (orderId) => {
+                    const orderSnap = await get(child(ref(db, 'orders'), orderId));
+                    if(orderSnap.exists()){
+                        const orderData = orderSnap.val();
+                        historyList.innerHTML += `<div class="glass-card info-card" style="margin-bottom: 15px;">
+                            <p><strong>Product:</strong> ${orderData.productSnapshot.title}</p>
+                            <p><strong>Date:</strong> ${new Date(orderData.createdAt).toLocaleDateString()}</p>
+                        </div>`;
+                    }
+                });
+            } else {
+                 historyList.innerHTML = '<p>You have not made any purchases yet.</p>';
+            }
+        }
+
+        // --- RENDERING ---
+        function renderProducts(products) {
+            productGrid.innerHTML = '';
+            if (products.length === 0) {
+                productGrid.innerHTML = '<p>No products available right now.</p>';
+                return;
+            }
+            products.forEach(p => {
+                productGrid.innerHTML += `
+                <div class="product-card" data-id="${p.id}">
+                    <img src="${p.imageUrl}" alt="${p.title}" class="product-image">
+                    <div class="product-info">
+                        <h3>${p.title}</h3>
+                        <div class="product-prices">
+                            <span class="original-price">₹${p.realPrice}</span>
+                            <span class="discount-price">₹${p.discountedPrice}</span>
+                        </div>
+                        <button class="view-btn">View Details</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function renderBookmarksPage() {
+            const bookmarksGrid = document.getElementById('bookmarks-grid');
+            const bookmarkedProducts = allProducts.filter(p => userBookmarks.includes(p.id));
+            bookmarksGrid.innerHTML = '';
+            if (bookmarkedProducts.length > 0) {
+                bookmarkedProducts.forEach(p => {
+                    bookmarksGrid.innerHTML += `
+                        <div class="product-card" data-id="${p.id}">
+                            <img src="${p.imageUrl}" alt="${p.title}" class="product-image">
+                            <div class="product-info"><h3>${p.title}</h3><button class="view-btn">View Details</button></div>
+                        </div>`;
+                });
+            } else {
+                bookmarksGrid.innerHTML = '<p>You have no bookmarked items.</p>';
+            }
+        }
+        
+        // --- UI INTERACTIONS ---
+
+        // Menu Toggle
+        document.getElementById('hamburger-btn').addEventListener('click', () => {
+            sideMenu.classList.add('open');
+            menuOverlay.classList.remove('hidden');
+        });
+        menuOverlay.addEventListener('click', () => {
+            sideMenu.classList.remove('open');
+            menuOverlay.classList.add('hidden');
+        });
+
+        // Page Navigation
+        document.getElementById('menu-links').addEventListener('click', e => {
+            if (e.target.dataset.page) {
+                navigateTo(e.target.dataset.page);
+            } else if (e.target.dataset.authPrompt) {
+                openModal('auth-modal');
+            } else if (e.target.id === 'logout-menu-btn') {
+                signOut(auth);
+            }
+            sideMenu.classList.remove('open');
+            menuOverlay.classList.add('hidden');
+        });
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+        }
+
+        // Modals
+        function openModal(modalId) { document.getElementById(modalId).classList.add('open'); }
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('open'); }
+        document.querySelectorAll('.modal .close-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const modal = btn.closest('.modal');
+                if (modal) closeModal(modal.id);
+            });
+        });
+        document.querySelector('.glass-footer').addEventListener('click', e => {
+            if(e.target.dataset.modal) openModal(e.target.dataset.modal);
+        });
+        
+        // Product Detail View
+        mainContent.addEventListener('click', e => {
+            const card = e.target.closest('.product-card');
+            if(card){
+                const productId = card.dataset.id;
+                const product = allProducts.find(p => p.id === productId);
+                if (product) {
+                    const modal = document.getElementById('product-detail-modal');
+                    modal.querySelector('#detail-title').textContent = product.title;
+                    modal.querySelector('#detail-image').src = product.imageUrl;
+                    modal.querySelector('#detail-description').textContent = product.description;
+                    modal.querySelector('#detail-original-price').textContent = `₹${product.realPrice}`;
+                    modal.querySelector('#detail-discount-price').textContent = `₹${product.discountedPrice}`;
+                    modal.querySelector('#buy-now-btn').dataset.id = productId;
+                    
+                    const bookmarkBtn = modal.querySelector('#bookmark-btn');
+                    bookmarkBtn.dataset.id = productId;
+                    bookmarkBtn.textContent = userBookmarks.includes(productId) ? 'Bookmarked' : 'Bookmark';
+                    bookmarkBtn.classList.toggle('bookmarked', userBookmarks.includes(productId));
+
+                    openModal('product-detail-modal');
+                }
+            }
+        });
+
+        // Search/Filter
+        document.getElementById('search-bar').addEventListener('input', e => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allProducts.filter(p => p.title.toLowerCase().includes(query));
+            renderProducts(filtered);
+        });
+
+        // Bookmark Logic
+        document.getElementById('bookmark-btn').addEventListener('click', e => {
+            if(!currentUserId) {
+                alert('Please login to bookmark items.');
+                closeModal('product-detail-modal');
+                openModal('auth-modal');
+                return;
+            }
+            const productId = e.target.dataset.id;
+            const bookmarkRef = ref(db, `users/${currentUserId}/bookmarks/${productId}`);
+            if(userBookmarks.includes(productId)){
+                set(bookmarkRef, null); // Remove
+            } else {
+                set(bookmarkRef, true); // Add
+            }
+        });
+
+        // --- Purchase Flow ---
+        document.getElementById('buy-now-btn').addEventListener('click', e => {
+            if (!currentUserId) {
+                alert('Please login to purchase.');
+                closeModal('product-detail-modal');
+                openModal('auth-modal');
+                return;
+            }
+            currentProductToBuy = allProducts.find(p => p.id === e.target.dataset.id);
+            if (currentProductToBuy) {
+                closeModal('product-detail-modal');
+                openModal('buy-now-modal');
+            }
+        });
+
+        document.getElementById('purchase-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const userInput = {
+                name: document.getElementById('buyer-name').value,
+                email: document.getElementById('buyer-email').value,
+                phone: document.getElementById('buyer-phone').value,
+            };
+            
+            const newOrderRef = push(ref(db, 'orders'));
+            const orderData = {
+                productId: currentProductToBuy.id,
+                productSnapshot: { // Store a snapshot in case product is deleted/edited
+                    title: currentProductToBuy.title,
+                    price: currentProductToBuy.discountedPrice
+                },
+                userInput,
+                userId: currentUserId,
+                createdAt: new Date().toISOString()
+            };
+
+            set(newOrderRef, orderData).then(() => {
+                const userPurchaseRef = ref(db, `users/${currentUserId}/purchases/${newOrderRef.key}`);
+                set(userPurchaseRef, true).then(() => {
+                    alert('Order placed! Redirecting to payment...');
+                    window.location.href = currentProductToBuy.razorpayLink;
+                });
+            });
+        });
+        
+        // --- Auth Modal Logic ---
+        const authModal = document.getElementById('auth-modal');
+        const authForm = document.getElementById('auth-form');
+        const authTitle = document.getElementById('auth-title');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+        const authToggle = document.getElementById('auth-toggle');
+        const authPrompt = document.getElementById('auth-prompt');
+        const authError = document.getElementById('auth-error');
+        let isLogin = true;
+
+        authToggle.addEventListener('click', () => {
+            isLogin = !isLogin;
+            authTitle.textContent = isLogin ? 'Login' : 'Sign Up';
+            authSubmitBtn.textContent = isLogin ? 'Login' : 'Sign Up';
+            authPrompt.textContent = isLogin ? "Don't have an account?" : "Already have an account?";
+            authToggle.textContent = isLogin ? 'Sign Up' : 'Login';
+            authError.textContent = '';
+            authForm.reset();
+        });
+
+        authForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            authError.textContent = '';
+
+            const authAction = isLogin ? signInWithEmailAndPassword(auth, email, password) : createUserWithEmailAndPassword(auth, email, password);
+            
+            authAction
+                .then(userCredential => {
+                    closeModal('auth-modal');
+                    authForm.reset();
+                })
+                .catch(error => {
+                    authError.textContent = error.message;
+                });
+        });
+
+        // --- Initial Load ---
+        fetchInitialData();
+    </script>
+</body>
+</html>
